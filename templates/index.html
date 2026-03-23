@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Resume Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="bg-glow glow1"></div>
+    <div class="bg-glow glow2"></div>
+
+    <div class="container">
+        <header class="hero">
+            <div class="hero-badge">AI Resume Screening</div>
+            <h1>Advanced Resume Analyzer</h1>
+            <p>
+                Upload your resume, compare it with a job description, and get a
+                structured analysis with match score, ATS checks, skill gaps,
+                and practical improvement suggestions.
+            </p>
+        </header>
+
+        <section class="card form-card">
+            <div class="section-title">
+                <h2>Start Analysis</h2>
+                <span>Upload PDF + Job Description</span>
+            </div>
+
+            <form method="POST" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="resume">Resume File</label>
+                    <input type="file" id="resume" name="resume" accept=".pdf" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="job_description">Job Description</label>
+                    <textarea
+                        id="job_description"
+                        name="job_description"
+                        rows="10"
+                        placeholder="Paste job description here..."
+                        required
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="primary-btn">Analyze Resume</button>
+            </form>
+        </section>
+
+        {% if result %}
+            <section class="card result-card">
+                {% if result.error %}
+                    <div class="error-box">
+                        <h3>Error</h3>
+                        <p>{{ result.error }}</p>
+                    </div>
+                {% else %}
+                    <div class="result-header">
+                        <div>
+                            <div class="section-title compact">
+                                <h2>Analysis Report</h2>
+                                <span>Professional screening summary</span>
+                            </div>
+                        </div>
+
+                        <div class="main-score">
+                            <span>{{ result.overall_score }}%</span>
+                            <small>Overall Match</small>
+                        </div>
+                    </div>
+
+                    <div class="score-grid">
+                        <div class="score-box">
+                            <h4>Skill Score</h4>
+                            <p>{{ result.skill_score }}%</p>
+                        </div>
+                        <div class="score-box">
+                            <h4>Experience Score</h4>
+                            <p>{{ result.experience_score }}%</p>
+                        </div>
+                        <div class="score-box">
+                            <h4>Education Score</h4>
+                            <p>{{ result.education_score }}%</p>
+                        </div>
+                        <div class="score-box">
+                            <h4>Project Score</h4>
+                            <p>{{ result.project_score }}%</p>
+                        </div>
+                        <div class="score-box">
+                            <h4>ATS Score</h4>
+                            <p>{{ result.ats_score }}%</p>
+                        </div>
+                    </div>
+
+                    <div class="grid-two">
+                        <div class="info-card">
+                            <h3>Candidate Details</h3>
+                            <div class="info-list">
+                                <div><strong>Email</strong><span>{{ result.email or 'Not found' }}</span></div>
+                                <div><strong>Phone</strong><span>{{ result.phone or 'Not found' }}</span></div>
+                                <div><strong>LinkedIn</strong><span>{{ result.linkedin or 'Not found' }}</span></div>
+                                <div><strong>GitHub</strong><span>{{ result.github or 'Not found' }}</span></div>
+                                <div><strong>Experience</strong><span>{{ result.experience_years }} years</span></div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <h3>Quick Highlights</h3>
+                            <div class="info-list">
+                                <div><strong>Matched Skills</strong><span>{{ result.matched_skills|length }}</span></div>
+                                <div><strong>Missing Skills</strong><span>{{ result.missing_skills|length }}</span></div>
+                                <div><strong>Strong Evidence</strong><span>{{ result.strong_evidence_skills|length }}</span></div>
+                                <div><strong>Weak Evidence</strong><span>{{ result.weak_evidence_skills|length }}</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <h3>Matched Skills</h3>
+                        <div class="tag-container">
+                            {% if result.matched_skills %}
+                                {% for skill in result.matched_skills %}
+                                    <span class="tag tag-success">{{ skill }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <p class="empty-text">No matched skills found.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <h3>Missing Skills</h3>
+                        <div class="tag-container">
+                            {% if result.missing_skills %}
+                                {% for skill in result.missing_skills %}
+                                    <span class="tag tag-danger">{{ skill }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <p class="empty-text">No missing skills found.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <h3>Strong Evidence Skills</h3>
+                        <div class="tag-container">
+                            {% if result.strong_evidence_skills %}
+                                {% for skill in result.strong_evidence_skills %}
+                                    <span class="tag tag-primary">{{ skill }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <p class="empty-text">No strong evidence skills found.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="section-block">
+                        <h3>Weak Evidence Skills</h3>
+                        <div class="tag-container">
+                            {% if result.weak_evidence_skills %}
+                                {% for skill in result.weak_evidence_skills %}
+                                    <span class="tag tag-warning">{{ skill }}</span>
+                                {% endfor %}
+                            {% else %}
+                                <p class="empty-text">No weak evidence skills found.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="grid-two">
+                        <div class="info-card">
+                            <h3>ATS Warnings</h3>
+                            {% if result.ats_warnings %}
+                                <ul class="styled-list">
+                                    {% for item in result.ats_warnings %}
+                                        <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="empty-text">No major ATS issues found.</p>
+                            {% endif %}
+                        </div>
+
+                        <div class="info-card">
+                            <h3>Suggestions</h3>
+                            <ul class="styled-list">
+                                {% for s in result.suggestions %}
+                                    <li>{{ s }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                {% endif %}
+            </section>
+        {% endif %}
+    </div>
+</body>
+</html>
